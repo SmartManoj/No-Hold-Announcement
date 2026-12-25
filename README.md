@@ -10,7 +10,9 @@ Works with any dialer (tested with Truecaller as the in-call UI) on a VoLTE call
 ## Setup (no adb)
 
 1. Install `NoHoldTune.apk`.
-2. Open the app → **Pair (one-time setup)** → pick any Bluetooth device in the list (earphones, laptop…).
+2. Open the app → **Pair (one-time setup)** → pick any name in the list (your Wi-Fi network, earphones,
+   laptop…). Wi-Fi or Bluetooth must be on. The list shows nearby Wi-Fi networks, Bluetooth LE devices
+   and Bluetooth devices in pairing mode, named ones only.
 3. Scroll the permission list to the end → **Allow**.
 
 Why pairing: Android only lets non-dialer apps follow calls if they hold `MANAGE_ONGOING_CALLS`, which the
@@ -39,4 +41,4 @@ A second request while one is in flight is harmful (unhold on an already-active 
 ## Build
 
 No Gradle: `bash build.sh` (aapt2 → javac → d8 → zipalign → apksigner with the debug keystore) → `build/NoHoldTune.apk`.
-Needs the Android SDK (build-tools 35, platform 33) and a JDK.
+Needs the Android SDK (build-tools 35, platform 36) and a JDK.
