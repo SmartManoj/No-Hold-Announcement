@@ -1,4 +1,4 @@
-package com.smart.noholdtone;
+package com.smartmanoj.noholdtune;
 
 import android.app.Activity;
 import android.companion.AssociationInfo;

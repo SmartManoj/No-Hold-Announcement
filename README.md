@@ -20,7 +20,10 @@ system grants to watch-companion apps (`COMPANION_DEVICE_WATCH` role). The paire
 it doesn't need to be connected. The role also grants SMS / contacts / call-log access as a bundle — the app
 doesn't use them.
 
-Alternative with adb: `adb shell appops set com.smart.noholdtone MANAGE_ONGOING_CALLS allow`
+Alternative with adb: `adb shell appops set com.smartmanoj.noholdtune MANAGE_ONGOING_CALLS allow`
+
+Package: `com.smartmanoj.noholdtune` since 6.2. Up to 6.1 it was `com.smart.noholdtone`, which is a separate
+app on the phone: uninstall it after you pair the new one, or both will act on your calls.
 
 ## How it works
 

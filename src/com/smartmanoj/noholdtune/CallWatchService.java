@@ -1,4 +1,4 @@
-package com.smart.noholdtone;
+package com.smartmanoj.noholdtune;
 
 import android.os.Bundle;
 import android.os.Handler;
