@@ -16,5 +16,5 @@ javac -source 11 -target 11 -encoding UTF-8 -Xlint:-options -classpath "$JAR" -d
 python -c "import zipfile; z=zipfile.ZipFile('build/unsigned.apk','a'); z.write('build/dex/classes.dex','classes.dex'); z.close()"
 "$BT/zipalign.exe" -f 4 build/unsigned.apk build/aligned.apk
 "$BT/apksigner.bat" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android \
-  --out build/NoHoldTune.apk build/aligned.apk
-echo "built build/NoHoldTune.apk"
+  --out build/NoHoldAnnouncement.apk build/aligned.apk
+echo "built build/NoHoldAnnouncement.apk"

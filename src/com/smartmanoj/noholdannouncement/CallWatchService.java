@@ -1,4 +1,4 @@
-package com.smartmanoj.noholdtune;
+package com.smartmanoj.noholdannouncement;
 
 import android.os.Bundle;
 import android.os.Handler;
@@ -29,7 +29,7 @@ public class CallWatchService extends InCallService {
             LOG.addFirst(t + "  " + s);
             while (LOG.size() > 60) LOG.removeLast();
         }
-        android.util.Log.i("NoHoldTune", s);
+        android.util.Log.i("NoHoldAnnouncement", s);
     }
 
     // Measured on Jio VoLTE (MTK IMS), 2026-11-02:

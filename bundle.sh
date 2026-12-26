@@ -27,6 +27,6 @@ for n in src.namelist():  # bundle layout: manifest/, res/, resources.pb at modu
 out.write('build/dex/classes.dex', 'dex/classes.dex')
 out.close()
 EOF
-java -jar "$BUNDLETOOL" build-bundle --modules=build/aab/base.zip --output=build/NoHoldTune.aab --overwrite
-jarsigner -keystore "$KS" -storepass "$KS_PASS" build/NoHoldTune.aab "$KS_ALIAS" >/dev/null
-echo "built build/NoHoldTune.aab (signed with $(basename "$KS"))"
+java -jar "$BUNDLETOOL" build-bundle --modules=build/aab/base.zip --output=build/NoHoldAnnouncement.aab --overwrite
+jarsigner -keystore "$KS" -storepass "$KS_PASS" build/NoHoldAnnouncement.aab "$KS_ALIAS" >/dev/null
+echo "built build/NoHoldAnnouncement.aab (signed with $(basename "$KS"))"

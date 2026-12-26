@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.smartmanoj.noholdtune"
-    android:versionCode="14"
-    android:versionName="6.2-play">
+    package="com.smartmanoj.noholdannouncement"
+    android:versionCode="15"
+    android:versionName="6.3-play">
 
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36" />
 
     <!-- signature|appop; Telecom only binds non-UI InCallServices holding it. Granted by the
          COMPANION_DEVICE_WATCH role after pairing in the app (or: adb shell appops set
-         com.smartmanoj.noholdtune MANAGE_ONGOING_CALLS allow) -->
+         com.smartmanoj.noholdannouncement MANAGE_ONGOING_CALLS allow) -->
     <uses-permission android:name="android.permission.MANAGE_ONGOING_CALLS" />
     <uses-permission android:name="android.permission.REQUEST_COMPANION_PROFILE_WATCH" />
     <uses-feature android:name="android.software.companion_device_setup" />

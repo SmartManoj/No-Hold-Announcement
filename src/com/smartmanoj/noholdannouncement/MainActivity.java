@@ -1,4 +1,4 @@
-package com.smartmanoj.noholdtune;
+package com.smartmanoj.noholdannouncement;
 
 import android.app.Activity;
 import android.companion.AssociationInfo;

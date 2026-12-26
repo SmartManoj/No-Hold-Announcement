@@ -1,4 +1,4 @@
-# No Hold Tune
+# No Hold Announcement
 
 Android app that spares you the hold announcement when the other person puts you on hold.
 
@@ -9,7 +9,7 @@ Works with any dialer (tested with Truecaller as the in-call UI) on a VoLTE call
 
 ## Setup (no adb)
 
-1. Install `NoHoldTune.apk`.
+1. Install `NoHoldAnnouncement.apk`.
 2. Open the app → **Pair (one-time setup)** → pick any name in the list (your Wi-Fi network, earphones,
    laptop…). Wi-Fi or Bluetooth must be on. The list shows nearby Wi-Fi networks, Bluetooth LE devices
    and Bluetooth devices in pairing mode, named ones only.
@@ -20,10 +20,11 @@ system grants to watch-companion apps (`COMPANION_DEVICE_WATCH` role). The paire
 it doesn't need to be connected. The role also grants SMS / contacts / call-log access as a bundle — the app
 doesn't use them.
 
-Alternative with adb: `adb shell appops set com.smartmanoj.noholdtune MANAGE_ONGOING_CALLS allow`
+Alternative with adb: `adb shell appops set com.smartmanoj.noholdannouncement MANAGE_ONGOING_CALLS allow`
 
-Package: `com.smartmanoj.noholdtune` since 6.2. Up to 6.1 it was `com.smart.noholdtone`, which is a separate
-app on the phone: uninstall it after you pair the new one, or both will act on your calls.
+Package: `com.smartmanoj.noholdannouncement` since 6.3, when the app was renamed from No Hold Tune. The old
+packages `com.smartmanoj.noholdtune` (6.2) and `com.smart.noholdtone` (up to 6.1) are separate apps on the
+phone: uninstall them after you pair the new one, or both will act on your calls.
 
 ## How it works
 
@@ -43,5 +44,5 @@ A second request while one is in flight is harmful (unhold on an already-active 
 
 ## Build
 
-No Gradle: `bash build.sh` (aapt2 → javac → d8 → zipalign → apksigner with the debug keystore) → `build/NoHoldTune.apk`.
+No Gradle: `bash build.sh` (aapt2 → javac → d8 → zipalign → apksigner with the debug keystore) → `build/NoHoldAnnouncement.apk`.
 Needs the Android SDK (build-tools 35, platform 36) and a JDK.
