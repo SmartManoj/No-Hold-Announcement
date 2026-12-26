@@ -3,6 +3,7 @@ package com.smartmanoj.noholdannouncement;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.telecom.Call;
 import android.telecom.InCallService;
 
@@ -42,53 +43,56 @@ public class CallWatchService extends InCallService {
     // - a second request while the first is still in flight is harmful: unhold on an already
     //   active call becomes a Telecom "swap" and re-holds it. So re-check only after VERIFY_MS,
     //   which is longer than any confirmation seen.
-    // - for the same reason, if they come back while our hold request is still on its way, wait
-    //   till we are on hold, then resume.
-    private static final long SETTLE_MS = 600, VERIFY_MS = 3000;
+    // - for the same reason, never send while our own request is still on its way: wait till it has
+    //   landed, then follow what they do now (they may have come back, or held again, meanwhile).
+    // - both phones may run this app. If we hold and soon resume, their automatic hold can reach us
+    //   after our resume. Holding again then can leave both sides on hold for good. Their app
+    //   resumes by itself, so just after our side became active, wait before an automatic hold,
+    //   and hold only if they are still holding.
+    private static final long SETTLE_MS = 600, VERIFY_MS = 3000, AFTER_RESUME_MS = 2000;
     private static final int MAX_TRIES = 4;
     private final Handler h = new Handler(Looper.getMainLooper());
     private volatile boolean remoteHeld;
     private Boolean target; // side we're driving our call to: true = hold, false = active, null = idle
     private int tries;
     private long since;     // when the other side's event arrived
-    private boolean resumeAfterHold; // they came back while our hold request was still on its way
+    private long activeAt;  // when our side last became active
 
     private final Call.Callback callback = new Call.Callback() {
         @Override public void onConnectionEvent(Call call, String event, Bundle extras) {
             if (REMOTELY_HELD.equals(event)) {
                 remoteHeld = true;
                 log("they put you on hold");
+                if (inFlight()) return;
                 if (autoHold()) start(call, true);
             } else if (REMOTELY_UNHELD.equals(event)) {
                 remoteHeld = false;
                 log("they're back");
-                if (call.getDetails().getState() == Call.STATE_HOLDING) {
-                    start(call, false);
-                } else if (Boolean.TRUE.equals(target) && tries > 0) {
-                    // Our hold request is still on its way; a resume sent now would collide with it.
-                    // So wait till we are on hold, then resume (see onStateChanged).
-                    log("your hold is still on its way; resuming after it");
-                    h.removeCallbacksAndMessages(null);
-                    resumeAfterHold = true;
-                    h.postDelayed(() -> stop(), VERIFY_MS); // the hold never landed: nothing to resume
-                }
+                if (inFlight()) return;
+                if (call.getDetails().getState() == Call.STATE_HOLDING) start(call, false);
             }
         }
 
         @Override public void onStateChanged(Call call, int state) {
             log("call " + stateName(state));
-            if (resumeAfterHold && state == Call.STATE_HOLDING) {
-                log("your side is on hold; resuming, as they're back");
-                start(call, false);
-                return;
-            }
+            if (state == Call.STATE_ACTIVE) activeAt = SystemClock.elapsedRealtime();
             if (target != null && state == (target ? Call.STATE_HOLDING : Call.STATE_ACTIVE)) {
                 log((target ? "your side is on hold" : "your side resumed")
                         + " (" + (System.currentTimeMillis() - since) + " ms after their change, " + tries + " tries)");
                 stop();
+                // They may have changed again while our request was on its way.
+                if (state == Call.STATE_HOLDING && !remoteHeld) start(call, false);
+                else if (state == Call.STATE_ACTIVE && remoteHeld && autoHold()) start(call, true);
             }
         }
     };
+
+    /** Our own request is still on its way; onStateChanged follows up when it has landed. */
+    private boolean inFlight() {
+        if (tries == 0) return false;
+        log("waiting till your side's " + (target ? "hold" : "resume") + " is done");
+        return true;
+    }
 
     private void start(Call call, boolean hold) {
         stop();
@@ -101,7 +105,6 @@ public class CallWatchService extends InCallService {
         h.removeCallbacksAndMessages(null);
         target = null;
         tries = 0;
-        resumeAfterHold = false;
     }
 
     /** One hold/unhold attempt toward {@link #target}, as long as the other side's state still calls for it. */
@@ -112,6 +115,11 @@ public class CallWatchService extends InCallService {
         int state = call.getDetails().getState();
         if (state == (hold ? Call.STATE_HOLDING : Call.STATE_ACTIVE)) { stop(); return; }
         if (state != (hold ? Call.STATE_ACTIVE : Call.STATE_HOLDING)) { stop(); return; } // ended, dialing, etc.
+        long wait = activeAt + AFTER_RESUME_MS - SystemClock.elapsedRealtime();
+        if (hold && wait > 0) { // we have just resumed: their hold may only be their app's answer to ours
+            h.postDelayed(() -> drive(call), wait);
+            return;
+        }
         if (++tries > MAX_TRIES) {
             log("gave up " + (hold ? "holding" : "resuming"));
             stop();

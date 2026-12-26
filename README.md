@@ -38,7 +38,8 @@ Timing, measured on Jio VoLTE:
 | unhold right after their unhold | works; confirms in ~1.5 s |
 | hold right after their hold | always fails (`CALL_HOLD_FAILED`) |
 | hold after 0.3 / 0.6 / 0.9 / 1.2 s | on hold after 2.2 / **1.5** / 1.8 / 2.2 s → 0.6 s used |
-| they come back while our hold is still on its way | wait till we are on hold, then resume |
+| they change while our own request is still on its way | wait till it is done, then follow what they do now |
+| app on both phones: we hold, soon resume, then see their automatic hold | no automatic hold for 2 s after our side is active; their app resumes by itself (simulated: 1.5 s is too short) |
 
 A second request while one is in flight is harmful (unhold on an already-active call becomes a Telecom
 "swap" and re-holds it), so the app re-checks only after 3 s.
