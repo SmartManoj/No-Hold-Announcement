@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         TextView about = new TextView(this);
         about.setTextSize(15);
         about.setText("When the other person puts you on hold, your side holds too, so you don't hear "
-                + "their hold tune. When they come back, your side resumes automatically.\n\n"
+                + "the hold announcement. When they come back, your side resumes automatically.\n\n"
                 + "One-time setup: tap Pair, pick any name in the list (your Wi-Fi network is fine), "
                 + "then scroll the permission list to the end and tap Allow. Android only lets a "
                 + "watch-companion app follow calls; the device is just the key.\n");
@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
         col.addView(pair);
 
         Switch autoHold = new Switch(this);
-        autoHold.setText("Auto-hold me when they hold (skip their hold tune)");
+        autoHold.setText("Auto-hold me when they hold (skip the hold announcement)");
         autoHold.setChecked(getSharedPreferences("p", MODE_PRIVATE).getBoolean("auto_hold", true));
         autoHold.setOnCheckedChangeListener((v, on) ->
                 getSharedPreferences("p", MODE_PRIVATE).edit().putBoolean("auto_hold", on).apply());

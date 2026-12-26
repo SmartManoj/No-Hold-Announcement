@@ -1,8 +1,8 @@
 # No Hold Tune
 
-Android app that spares you the other person's hold tune.
+Android app that spares you the hold announcement when the other person puts you on hold.
 
-- **They put you on hold** → your side goes on hold too, so their hold tune doesn't play to you.
+- **They put you on hold** → your side goes on hold too, so the hold announcement doesn't play to you.
 - **They come back** → your side resumes automatically (~1.5 s, the network's own confirmation time).
 
 Works with any dialer (tested with Truecaller as the in-call UI) on a VoLTE call, Android 13+.

@@ -13,8 +13,8 @@ import java.util.Locale;
 
 /**
  * Non-UI InCallService. Telecom binds it once the MANAGE_ONGOING_CALLS app-op is allowed (adb, once;
- * survives reboots). When the other side holds, we hold too, so their hold tune isn't heard; when
- * they take us off hold while we are holding, we unhold.
+ * survives reboots). When the other side holds, we hold too, so the hold announcement isn't heard;
+ * when they take us off hold while we are holding, we unhold.
  */
 public class CallWatchService extends InCallService {
     static volatile boolean bound;
