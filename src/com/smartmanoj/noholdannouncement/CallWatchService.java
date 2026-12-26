@@ -35,24 +35,23 @@ public class CallWatchService extends InCallService {
     // Measured on Jio VoLTE (MTK IMS), 2026-11-02:
     // - unhold sent at once after their UNHELD looks fine locally (ACTIVE in ~1.5 s), but the two
     //   re-INVITEs collide: their side stayed on hold (our audio left receive-only, seen on a real
-    //   call). So unhold waits too (see below).
+    //   call). So unhold waits SETTLE_MS too.
     // - hold sent at once after their HELD always fails (CALL_HOLD_FAILED ~0.3 s later, not
     //   forwarded to companion apps). Delay probe, their HELD -> our SET_HOLD: 0.3 s -> 2.2 s,
-    //   0.6 s -> 1.5 s, 0.9 s -> 1.8 s, 1.2 s -> 2.2 s; so hold waits 0.6 s.
-    // - 2026-12-26, another phone running this app: they held, we auto-held, they resumed, and we
-    //   unheld 0.6 s after their UNHELD. 2 of 3 calls were then ended from our side (BYE "IO: SIP
-    //   SDP Protocol Error." ~0.5 s after their resume completed, seen in their SIP log). The call
-    //   that survived gave our phone the most time after their ACK. So unhold waits 1.5 s.
+    //   0.6 s -> 1.5 s, 0.9 s -> 1.8 s, 1.2 s -> 2.2 s; so 0.6 s, used for both hold and unhold.
     // - a second request while the first is still in flight is harmful: unhold on an already
     //   active call becomes a Telecom "swap" and re-holds it. So re-check only after VERIFY_MS,
     //   which is longer than any confirmation seen.
-    private static final long HOLD_SETTLE_MS = 600, UNHOLD_SETTLE_MS = 1500, VERIFY_MS = 3000;
+    // - for the same reason, if they come back while our hold request is still on its way, wait
+    //   till we are on hold, then resume.
+    private static final long SETTLE_MS = 600, VERIFY_MS = 3000;
     private static final int MAX_TRIES = 4;
     private final Handler h = new Handler(Looper.getMainLooper());
     private volatile boolean remoteHeld;
     private Boolean target; // side we're driving our call to: true = hold, false = active, null = idle
     private int tries;
     private long since;     // when the other side's event arrived
+    private boolean resumeAfterHold; // they came back while our hold request was still on its way
 
     private final Call.Callback callback = new Call.Callback() {
         @Override public void onConnectionEvent(Call call, String event, Bundle extras) {
@@ -63,12 +62,26 @@ public class CallWatchService extends InCallService {
             } else if (REMOTELY_UNHELD.equals(event)) {
                 remoteHeld = false;
                 log("they're back");
-                if (call.getDetails().getState() == Call.STATE_HOLDING) start(call, false);
+                if (call.getDetails().getState() == Call.STATE_HOLDING) {
+                    start(call, false);
+                } else if (Boolean.TRUE.equals(target) && tries > 0) {
+                    // Our hold request is still on its way; a resume sent now would collide with it.
+                    // So wait till we are on hold, then resume (see onStateChanged).
+                    log("your hold is still on its way; resuming after it");
+                    h.removeCallbacksAndMessages(null);
+                    resumeAfterHold = true;
+                    h.postDelayed(() -> stop(), VERIFY_MS); // the hold never landed: nothing to resume
+                }
             }
         }
 
         @Override public void onStateChanged(Call call, int state) {
             log("call " + stateName(state));
+            if (resumeAfterHold && state == Call.STATE_HOLDING) {
+                log("your side is on hold; resuming, as they're back");
+                start(call, false);
+                return;
+            }
             if (target != null && state == (target ? Call.STATE_HOLDING : Call.STATE_ACTIVE)) {
                 log((target ? "your side is on hold" : "your side resumed")
                         + " (" + (System.currentTimeMillis() - since) + " ms after their change, " + tries + " tries)");
@@ -81,13 +94,14 @@ public class CallWatchService extends InCallService {
         stop();
         target = hold;
         since = System.currentTimeMillis();
-        h.postDelayed(() -> drive(call), hold ? HOLD_SETTLE_MS : UNHOLD_SETTLE_MS); // let their re-INVITE finish first
+        h.postDelayed(() -> drive(call), SETTLE_MS); // let their re-INVITE finish first
     }
 
     private void stop() {
         h.removeCallbacksAndMessages(null);
         target = null;
         tries = 0;
+        resumeAfterHold = false;
     }
 
     /** One hold/unhold attempt toward {@link #target}, as long as the other side's state still calls for it. */
