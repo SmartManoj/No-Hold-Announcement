@@ -37,7 +37,8 @@ Timing, measured on Jio VoLTE:
 |---|---|
 | unhold right after their unhold | works; confirms in ~1.5 s |
 | hold right after their hold | always fails (`CALL_HOLD_FAILED`) |
-| hold after 0.3 / 0.6 / 0.9 / 1.2 s | on hold after 2.2 / **1.5** / 1.8 / 2.2 s → 0.6 s used |
+| hold after 0.3 / 0.6 / 0.9 / 1.2 s | on hold after 2.2 / **1.5** / 1.8 / 2.2 s → hold waits 0.6 s |
+| unhold 0.6 s after their unhold (another phone running this app) | 2 of 3 calls dropped (`BYE "IO: SIP SDP Protocol Error."`) → unhold waits **1.5 s** |
 
 A second request while one is in flight is harmful (unhold on an already-active call becomes a Telecom
 "swap" and re-holds it), so the app re-checks only after 3 s.
