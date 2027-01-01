@@ -10,8 +10,9 @@ Works with any dialer (tested with Truecaller as the in-call UI) on a VoLTE call
 ## Setup (no adb)
 
 1. Install `NoHoldAnnouncement.apk`.
-2. Open the app → **Pair (one-time setup)** → pick any name in the list (your Wi-Fi network, earphones,
-   laptop…). Wi-Fi or Bluetooth must be on. The list shows nearby Wi-Fi networks, Bluetooth LE devices
+2. Open the app → **Pair (one-time setup)** → allow notifications → pick your Wi-Fi network in the list.
+   A Bluetooth device works too, but "Forget" in the Bluetooth settings also removes the pairing.
+   Wi-Fi or Bluetooth must be on. The list shows nearby Wi-Fi networks, Bluetooth LE devices
    and Bluetooth devices in pairing mode, named ones only.
 3. Scroll the permission list to the end → **Allow**.
 
@@ -25,6 +26,18 @@ Alternative with adb: `adb shell appops set com.smartmanoj.noholdannouncement MA
 Package: `com.smartmanoj.noholdannouncement` since 6.3, when the app was renamed from No Hold Tune. The old
 packages `com.smartmanoj.noholdtune` (6.2) and `com.smart.noholdtone` (up to 6.1) are separate apps on the
 phone: uninstall them after you pair the new one, or both will act on your calls.
+
+## Alert when the pairing is removed
+
+Without the pairing, Android stops showing calls to the app, so it does nothing. A notification tells you:
+
+- **Android 16 QPR2 and newer**: at once (`DevicePresenceEvent.EVENT_ASSOCIATION_REMOVED`).
+- **Older versions**: at the next check; the app checks about every 6 hours.
+
+The app asks for notifications *before* it pairs. Since Android 15, the watch role grants that permission too,
+and takes it away together with the pairing, so the alert could not be shown. An answer from you stays.
+If you paired with a version before 6.5, open the app once, tap **Turn on the alert**, and switch
+notifications off and on.
 
 ## How it works
 

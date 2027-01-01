@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.smartmanoj.noholdannouncement"
-    android:versionCode="18"
-    android:versionName="6.4-play">
+    android:versionCode="19"
+    android:versionName="6.5-play">
 
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36" />
 
@@ -11,6 +11,10 @@
          com.smartmanoj.noholdannouncement MANAGE_ONGOING_CALLS allow) -->
     <uses-permission android:name="android.permission.MANAGE_ONGOING_CALLS" />
     <uses-permission android:name="android.permission.REQUEST_COMPANION_PROFILE_WATCH" />
+    <!-- PairingAlert: show it, be told of a removed pairing, keep the 6-hour check after a reboot -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.software.companion_device_setup" />
 
     <application
@@ -35,5 +39,24 @@
                 <action android:name="android.telecom.InCallService" />
             </intent-filter>
         </service>
+
+        <!-- All three: tell the user when the pairing is removed, see PairingAlert -->
+        <service
+            android:name=".PairingAlert$Watch"
+            android:exported="true"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".PairingAlert$Check"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".PairingAlert$Blocked" android:exported="false">
+            <intent-filter>
+                <action android:name="android.app.action.APP_BLOCK_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
